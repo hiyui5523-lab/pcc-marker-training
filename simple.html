@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>コンピテンシー選択プログラム</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    .highlight { background-color: yellow; font-weight: bold; }
+    .used { color: #999; }
+    button { margin-top: 10px; }
+    #history { margin-top: 20px; padding: 10px; border-top: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+  <h1>コンピテンシー選択プログラム</h1>
+  <label>
+    <input type="checkbox" id="includeComp8" /> コンピテンシー8を含める
+  </label>
+  <div id="roundDisplay"></div>
+  <div id="output"></div>
+  <button onclick="nextCompetency()">次へ</button>
+  <button onclick="passItem()">パス</button>
+  <div id="history"></div>
+
+  <script>
+    const competencies = [
+      { title: "コンピテンシー3：合意の確⽴と維持", items: ["3.1:コーチはクライアントのパートナーとして共に、クライアントがこのセッションで何を達成したいかについて確認したり、再確認したりしている。",
+      "3.2:コーチはクライアントのパートナーとして共に、クライアントがこのセッションで達成したい成功の尺度を定義したり、再確認したりしている。",
+      "3.3:コーチは、このセッションで達成したいことについて、クライアントにとって何が重要で意味があるのかについて問いかけたり探索したりしている。",
+      "3.4:コーチはクライアントのパートナーとして、クライアントがそのセッションの中で達成したいことに向けて、何に取り組まねばならないと考えているかを特定できるようにしている。"] },
+      { title: "コンピテンシー4：信頼と安全を育む", items: ["4.1:コーチは、コーチングプロセスの中で、クライアントの独自の才能、洞察力、取り組みを認め、尊重している。",
+      "4.2:コーチはクライアントへのサポート、共感、関心を示している。",
+      "4.3:コーチは、クライアントが感情、物の捉え方、関心、信念、懸念を表現することを承認し、支援している。",
+      "4.4:コーチは、クライアントのパートナーとして、コーチの働きかけに何らかの形で反応をするようクライアントをいざない、クライアントの反応を受け取っている。"] },
+      { title: "コンピテンシー5：今ここに在り続ける", items: ["5.1:コーチはクライアントのその人全体（何者か）に対応している。",
+      "5.2:コーチは、そのセッションの中でクライアントが達成したいこと（何を）に一貫して対応している。",
+      "5.3:コーチは、クライアントのパートナーとして、セッションの中で起こることについて、クライアントが選択できるよう支援している。",
+      "5.4:コーチはクライアントのことをより知りたいという好奇心を示している。",
+      "5.5:コーチはクライアントの沈黙、間、内省を受け入れている。"] },
+      { title: "コンピテンシー6：積極的傾聴", items: ["6.1:コーチの質問や観察は、コーチが、クライアントがどんな人で、どんな状況に置かれているかを理解した上で、カスタマイズされている。",
+      "6.2:コーチはクライアントが使う言葉について問いかけたり探索したりしている。",
+      "6.3:コーチはクライアントの感情について問いかけたり探索したりしている。",
+      "6.4:コーチは、クライアントのエネルギーの変化、非言語的な合図、またはその他の行動を探索している。",
+      "6.5:コーチは、クライアントが自分自身や自分の世界を現在どう捉えているかについて、問いかけたり探索したりしている。",
+      "6.6:コーチは、明確な目的がない限りクライアントの話を遮らず、最後まで話させている。",
+      "6.7:コーチはクライアントの明解さと理解を深めるために、クライアントが伝えたことを端的に反映したり、要約したりする。"] },
+      { title: "コンピテンシー7：気づきを引き起こす", items: ["7.1:コーチは、クライアントの現在の考え方、感情、価値観、ニーズ、欲求、信念、行動について質問をしている。",
+      "7.2:コーチは、クライアントが自分自身（何者か）について現在持っている思考や感情を超えて、それらをより新しいあるいはより広い捉え方で探索することに役立つ質問をしている。",
+      "7.3:コーチは、クライアントが自身の状況（何を）について現在持っている思考や感情を超えて、それらをより新しいあるいはより広い捉え方で探索することに役立つ質問をしている。",
+      "7.4:コーチは、クライアントが望む結果に向けて、現在の思考、感情、行動を超えて探索していくことに役立つ質問をしている。",
+      "7.5:コーチは、クライアントに観察、直観、所感、見解または感情を（それに執着することなく）共有し、言葉または声のトーンによって、クライアントが探索を促している。",
+      "7.6:コーチは、クライアントが考えたり感じたり振り返ったりしやすいペースで、一問ずつ、明快に、単刀直入に、主にオープンクエスチョンで質問している。",
+      "7.7:コーチは、概して明確で簡潔な言葉を使っている。",
+      "7.8:コーチは、対話の大部分をクライアントが話せるようにしている。"] },
+    ];
+
+    const comp8 = { title: "コンピテンシー8：クライアントの成⻑を促進する", items: [ "8.1:コーチは、クライアントがそのセッションの中で達成したかったことに向けて、前に進む探求を促したり許容したりしている。",
+      "8.2:コーチは、クライアントが自分は何者なのかについての学びを、セッションで話す、または探索することを促している。",
+      "8.3:コーチは、そのセッションでクライアントの置かれている状況（何を）について、自身の学びを述べる、または探索をすることを促している。",
+      "8.4:コーチは、クライアントがこのコーチングセッションからの新しい学びをどう活用するか考えるよう促している。",
+      "8.5:コーチはクライアントのパートナーとして、セッション後の思考、振り返り、行動をデザインしている。",
+      "8.6:コーチはクライアントのパートナーとして共に、使える情報、支援、障壁の可能性なども含めて、どのように前進するのかを考えている。",
+      "8.7:コーチはクライアントのパートナーとして共に、双方にとって最適なコミットメントの形を作り出している。",
+      "8.8:コーチはクライアントの進歩と学びを祝福している。",
+      "8.9:コーチはクライアントのパートナーとしてどのようにこのセッションを終わらせたいかについて協働している。"] };
+
+    let round = 0;
+    let usedComps = [];
+    let usedItemsMap = {}; // Map of title to list of used items
+    let globalUsedItemsMap = {}; // Tracks items used across all rounds
+    let history = [];
+    let currentComp = null;
+    let currentItems = [];
+    let currentItem = null;
+
+    function shuffle(arr) {
+      return arr.sort(() => Math.random() - 0.5);
+    }
+
+    function getCompetencyList() {
+      const include8 = document.getElementById("includeComp8").checked;
+      let list = competencies.slice();
+      if (include8) list.push(comp8);
+      return list;
+    }
+
+    function nextCompetency() {
+      const list = getCompetencyList();
+      const total = list.length;
+
+      if (usedComps.length >= total) {
+        usedComps = [];
+        usedItemsMap = {};
+        round++;
+      }
+
+      const available = list.filter((_, i) => !usedComps.includes(i));
+      const index = list.indexOf(available[Math.floor(Math.random() * available.length)]);
+
+      usedComps.push(index);
+      currentComp = list[index];
+      currentItems = shuffle([...currentComp.items]);
+
+      if (!usedItemsMap[currentComp.title]) {
+        usedItemsMap[currentComp.title] = [];
+      }
+      if (!globalUsedItemsMap[currentComp.title]) {
+        globalUsedItemsMap[currentComp.title] = [];
+      }
+
+      const unusedItems = currentItems.filter(
+        i => !usedItemsMap[currentComp.title].includes(i) && !globalUsedItemsMap[currentComp.title].includes(i)
+      );
+
+      if (unusedItems.length === 0) {
+        globalUsedItemsMap[currentComp.title] = [];
+        currentItem = currentItems[Math.floor(Math.random() * currentItems.length)];
+      } else {
+        currentItem = unusedItems[Math.floor(Math.random() * unusedItems.length)];
+      }
+
+      usedItemsMap[currentComp.title].push(currentItem);
+      globalUsedItemsMap[currentComp.title].push(currentItem);
+
+      updateHistory(currentComp.title, currentItem);
+      display();
+    }
+
+    function passItem() {
+      // Remove currentItem from globalUsedItemsMap to "undo" selection
+      const index = globalUsedItemsMap[currentComp.title].indexOf(currentItem);
+      if (index !== -1) {
+        globalUsedItemsMap[currentComp.title].splice(index, 1);
+      }
+
+      const available = currentItems.filter(
+        i => i !== currentItem && !usedItemsMap[currentComp.title].includes(i) && !globalUsedItemsMap[currentComp.title].includes(i)
+      );
+
+      if (available.length === 0) {
+        alert("残りの小項目がありません。次のコンピテンシーへ。");
+        return;
+      }
+
+      currentItem = available[Math.floor(Math.random() * available.length)];
+      usedItemsMap[currentComp.title].push(currentItem);
+      globalUsedItemsMap[currentComp.title].push(currentItem);
+
+      updateHistory(currentComp.title + "（↑パス）", currentItem);
+      display();
+    }
+
+    function updateHistory(title, item) {
+      history.push(`${title} → ${item}`);
+      const historyList = history.map(h => `<li>${h}</li>`).join("");
+      document.getElementById("history").innerHTML = `<h3>履歴</h3><ul>${historyList}</ul>`;
+    }
+
+    function display() {
+      document.getElementById("roundDisplay").innerText = `現在の周回: ${round + 1}`;
+
+      let html = `<h2>${currentComp.title}</h2><ul>`;
+      for (let item of currentComp.items) {
+        let className = "";
+        if (item === currentItem) {
+          className = "highlight";
+        } else if (globalUsedItemsMap[currentComp.title].includes(item)) {
+          className = "used";
+        }
+        html += `<li class="${className}">${item}</li>`;
+      }
+      html += `</ul>`;
+      document.getElementById("output").innerHTML = html;
+    }
+
+    nextCompetency();
+  </script>
+</body>
+</html>
