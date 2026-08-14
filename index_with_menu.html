@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PCCマーカー トレーニングツール</title>
+  <meta name="description" content="ICF PCCマーカーを理解し、考え、実践するためのトレーニングツールと構造図をまとめた学習ページです。">
+  <style>
+    :root{
+      --bg:#f6f8fb;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#667085;
+      --line:#e5e7eb;
+      --accent:#3157b7;
+      --accent-dark:#24428d;
+      --accent-soft:#eef3ff;
+      --shadow:0 12px 30px rgba(31,41,55,.08);
+      --radius:20px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",
+        "Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",
+        "YuGothic",Meiryo,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.75;
+    }
+    a{color:inherit}
+    .container{width:min(1120px,calc(100% - 36px));margin:0 auto}
+    .hero{padding:64px 0 42px;text-align:center}
+    .eyebrow{
+      display:inline-block;padding:7px 12px;border-radius:999px;
+      background:var(--accent-soft);color:var(--accent);
+      font-size:.82rem;font-weight:700;letter-spacing:.08em;margin-bottom:16px
+    }
+    h1{margin:0;font-size:clamp(2rem,5vw,3.35rem);line-height:1.3}
+    .hero p{max-width:760px;margin:18px auto 0;color:var(--muted);font-size:clamp(1rem,2.2vw,1.12rem)}
+    .section-title{text-align:center;margin:10px 0 26px}
+    .section-title h2{margin:0 0 8px;font-size:clamp(1.55rem,3vw,2.15rem)}
+    .section-title p{margin:0 auto;color:var(--muted);max-width:760px}
+
+    .tools{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:20px;
+      padding-bottom:36px;
+    }
+    .tool-card,.visual-card,.note{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+    .tool-card{
+      display:flex;flex-direction:column;padding:26px;transition:.18s
+    }
+    .tool-card:hover{transform:translateY(-4px);box-shadow:0 18px 38px rgba(31,41,55,.12)}
+    .number{
+      width:42px;height:42px;display:grid;place-items:center;border-radius:12px;
+      background:var(--accent-soft);color:var(--accent);font-weight:800;margin-bottom:18px
+    }
+    .tool-card h3{margin:0 0 10px;font-size:1.32rem;line-height:1.45}
+    .tool-card p{margin:0 0 18px;color:var(--muted);font-size:.96rem}
+    .sub-link{font-weight:700;color:var(--accent);text-decoration:none}
+    .sub-link:hover{text-decoration:underline}
+    .tags{display:flex;flex-wrap:wrap;gap:7px;margin:auto 0 22px}
+    .tag{padding:5px 9px;border-radius:999px;border:1px solid var(--line);color:#475467;font-size:.78rem;background:#fafafa}
+    .button{
+      display:block;text-align:center;text-decoration:none;background:var(--accent);color:#fff;
+      padding:12px 16px;border-radius:12px;font-weight:700
+    }
+    .button:hover{background:var(--accent-dark)}
+
+    .visual-section{padding:24px 0 42px}
+    .visual-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .visual-card{overflow:hidden}
+    .visual-card a{display:block;background:#fff}
+    .visual-card img{display:block;width:100%;height:220px;object-fit:cover}
+    .visual-body{padding:18px}
+    .visual-body h3{margin:0 0 8px;font-size:1.08rem;line-height:1.5}
+    .visual-body p{margin:0;color:var(--muted);font-size:.92rem}
+
+    .reference{margin-top:26px}
+    .reference .visual-card{max-width:900px;margin:0 auto}
+    .reference .visual-card img{height:auto;max-height:none;object-fit:contain}
+
+    .note{margin:28px auto 48px;padding:22px 24px;color:var(--muted);font-size:.9rem}
+    .note strong{color:var(--text)}
+    footer{border-top:1px solid var(--line);text-align:center;color:var(--muted);padding:24px 18px 34px;font-size:.84rem}
+
+
+    .quick-nav{
+      margin:-6px auto 34px;
+      padding:18px;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:16px;
+      box-shadow:var(--shadow);
+    }
+    .quick-nav-title{
+      margin:0 0 10px;
+      font-size:1rem;
+      font-weight:700;
+      color:var(--text);
+      text-align:center;
+    }
+    .quick-nav-links{
+      display:flex;
+      justify-content:center;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .quick-nav-links a{
+      text-decoration:none;
+      padding:10px 14px;
+      border-radius:999px;
+      background:var(--accent-soft);
+      color:var(--accent);
+      font-weight:700;
+      border:1px solid #dbe5ff;
+    }
+    .quick-nav-links a:hover{
+      background:#e4ecff;
+    }
+
+    @media(max-width:900px){
+      .visual-grid{grid-template-columns:1fr}
+      .visual-card img{height:auto}
+    }
+    @media(max-width:720px){
+      .tools{grid-template-columns:1fr}
+      .hero{padding-top:44px}
+      .tool-card{padding:22px}
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="eyebrow">ICF COACHING PRACTICE</div>
+      <h1>PCCマーカー<br>トレーニングツール</h1>
+      <p>
+        PCCマーカーを「知る」だけでなく、理解し、考え、実践につなげるための学習ページです。
+        トレーニングツールと構造図を、目的に合わせて活用してください。
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="quick-nav" aria-label="ページ内メニュー">
+      <div class="quick-nav-title">このページの内容</div>
+      <div class="quick-nav-links">
+        <a href="#training-tools">トレーニングツール</a>
+        <a href="#structure-guide">PCCマーカーを「構造」で理解する</a>
+      </div>
+    </nav>
+    <section id="training-tools" aria-labelledby="tools-title">
+      <div class="section-title">
+        <h2 id="tools-title">トレーニングツール</h2>
+        <p>PCCマーカーを、実践的に考える練習と、知識を確認する練習の2つから選べます。</p>
+      </div>
+
+      <div class="tools">
+        <article class="tool-card">
+          <div class="number">01</div>
+          <h3>PCCマーカー選択トレーニング</h3>
+          <p>
+            コンピテンシーとPCCマーカーをランダムに選び、そのマーカーを意識した
+            問いや働きかけを考えるための基本トレーニングです。
+            よりシンプルに反復練習したい方は、
+            <a class="sub-link" href="simple.html">シンプル版はこちら</a>。
+          </p>
+          <div class="tags">
+            <span class="tag">ランダム出題</span>
+            <span class="tag">実践練習</span>
+            <span class="tag">履歴表示</span>
+          </div>
+          <a class="button" href="pcc_marker_training.html">トレーニングを始める</a>
+        </article>
+
+        <article class="tool-card">
+          <div class="number">02</div>
+          <h3>PCCマーカー クイズ</h3>
+          <p>
+            PCCマーカーの理解度をクイズ形式で確認します。
+            覚えているつもりになっていないか、自分の理解をチェックしたいときに使えます。
+          </p>
+          <div class="tags">
+            <span class="tag">クイズ</span>
+            <span class="tag">理解度確認</span>
+            <span class="tag">知識定着</span>
+          </div>
+          <a class="button" href="pcc_marker_quiz.html">クイズに挑戦する</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="structure-guide" class="visual-section" aria-labelledby="structure-title">
+      <div class="section-title">
+        <h2 id="structure-title">PCCマーカーを「構造」で理解する</h2>
+        <p>
+          PCCマーカーは、一つひとつを個別に覚えるだけでなく、
+          コーチングの対話全体の中でどのようにつながっているのかを見ると理解が深まります。
+          以下の図は、コンピテンシー3〜8の関係を異なる視点から構造化したものです。
+        </p>
+      </div>
+
+      <div class="visual-grid">
+        <article class="visual-card">
+          <a href="images/pcc_structure_who_what.png" target="_blank" rel="noopener">
+            <img src="images/pcc_structure_who_what.png" alt="The WhoとThe Whatから見るPCCマーカー全体構造">
+          </a>
+          <div class="visual-body">
+            <h3>01｜The Who と The What から見る全体構造</h3>
+            <p>
+              「クライアントは何者か（The Who）」と「何を実現したいのか（The What）」という視点から、
+              コンピテンシー3〜8の関係を整理したイメージです。
+            </p>
+          </div>
+        </article>
+
+        <article class="visual-card">
+          <a href="images/pcc_structure_flow.png" target="_blank" rel="noopener">
+            <img src="images/pcc_structure_flow.png" alt="対話の流れとして見るPCCマーカー">
+          </a>
+          <div class="visual-body">
+            <h3>02｜対話の流れとして見るPCCマーカー</h3>
+            <p>
+              合意から始まり、信頼・安全、今ここ、傾聴、気づき、行動へとつながる
+              セッション全体の流れとして整理しています。
+            </p>
+          </div>
+        </article>
+
+        <article class="visual-card">
+          <a href="images/pcc_structure_client.png" target="_blank" rel="noopener">
+            <img src="images/pcc_structure_client.png" alt="クライアントを中心に見るPCCマーカー">
+          </a>
+          <div class="visual-body">
+            <h3>03｜クライアントを中心に見るPCCマーカー</h3>
+            <p>
+              クライアントの価値・感情・ニーズを中心に置き、
+              各コンピテンシーがどのように対話を支えているかを表現しています。
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <div class="reference">
+        <div class="section-title">
+          <h2>参考｜PCCコーチングの全体イメージ</h2>
+          <p>
+            個々のマーカーを覚えるための図というより、
+            「コーチングでは何が起きているのか」を直感的に捉えるための参考イメージです。
+          </p>
+        </div>
+
+        <article class="visual-card">
+          <a href="images/pcc_coaching_image.png" target="_blank" rel="noopener">
+            <img src="images/pcc_coaching_image.png" alt="PCCコーチング全体の参考イメージ">
+          </a>
+          <div class="visual-body">
+            <h3>PCCコーチングの全体イメージ</h3>
+            <p>
+              PCCマーカー3〜8と、クライアントの価値・感情・ニーズとの関係を、
+              一つの対話の世界としてイメージ化した参考図です。
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <aside class="note">
+        <strong>図解について</strong><br>
+        ※これらの図は、PCCマーカーの理解・学習を目的として独自に構造化・イメージ化したもので、
+        ICF公式の図解ではありません。<br>
+        図解制作：油井秀人の構想・監修のもと、ChatGPT（OpenAI）を使用して作成。
+      </aside>
+    </section>
+  </main>
+
+  <footer>PCC Marker Training Tools</footer>
+</body>
+</html>
