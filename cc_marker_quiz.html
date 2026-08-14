@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PCC Marker Training</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --success-soft: #ecfdf5;
+      --shadow: 0 10px 30px rgba(15,23,42,.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN",
+        "Hiragino Sans", "Yu Gothic", "YuGothic", Meiryo, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .app-shell { max-width: 900px; margin: 0 auto; padding: 28px 18px 56px; }
+    .hero {
+      background: linear-gradient(135deg,#fff 0%,#f1f5ff 100%);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 6px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 { margin: 0; font-size: clamp(1.9rem,4vw,3rem); line-height: 1.25; }
+    .lead { margin: 12px 0 0; color: var(--muted); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 20px;
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: .95rem;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #eef2f7;
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-switch button {
+      background: transparent;
+      color: #475569;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+    }
+
+    .mode-switch button.active {
+      background: #fff;
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(15,23,42,.08);
+    }
+
+    .meta { color: var(--muted); font-size: .9rem; margin-left: auto; }
+
+    .training-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .card-head { padding: 22px 24px 12px; border-bottom: 1px solid var(--line); }
+    .card-head h2 { margin: 0; font-size: 1.05rem; color: var(--muted); }
+    .prompt {
+      margin: 14px 0 0;
+      padding: 12px 14px;
+      background: var(--success-soft);
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .question-area {
+      padding: 30px 24px 18px;
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .question-number {
+      font-size: clamp(3rem, 9vw, 6.8rem);
+      font-weight: 800;
+      letter-spacing: .02em;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .question-content {
+      max-width: 760px;
+      font-size: clamp(1.25rem, 3vw, 2rem);
+      font-weight: 700;
+      line-height: 1.75;
+    }
+
+    .answer-box {
+      display: none;
+      margin: 0 24px 18px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+    }
+
+    .answer-box.show { display: block; }
+    .answer-number {
+      font-weight: 800;
+      color: var(--accent);
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .answer-content { font-size: 1.05rem; }
+    .competency-name {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 16px 24px 24px;
+    }
+
+    .top-actions {
+      padding-top: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: .98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    .primary { background: var(--accent); color: white; }
+    .secondary { background: #eef2f7; color: #334155; }
+    .ghost { background: transparent; border: 1px solid var(--line); color: #475569; }
+
+    .history-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+    }
+
+    .history-card h3 { margin: 0 0 10px; font-size: 1.05rem; }
+    #history { color: var(--muted); font-size: .93rem; max-height: 280px; overflow: auto; }
+    #history ol { margin: 0; padding-left: 1.4rem; }
+    #history li { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+    .footer-note { text-align: center; color: var(--muted); font-size: .82rem; margin-top: 18px; }
+
+    @media (max-width: 640px) {
+      .hero { padding: 22px 18px; border-radius: 18px; }
+      .card-head, .question-area, .actions, .history-card { padding-left: 18px; padding-right: 18px; }
+      .answer-box { margin-left: 18px; margin-right: 18px; }
+      .meta { width: 100%; margin-left: 0; }
+      .actions button { flex: 1 1 140px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <section class="hero">
+      <div class="eyebrow">ICF COACHING PRACTICE</div>
+      <h1>PCC Marker Training</h1>
+      <p class="lead">
+        PCCマーカー3.1〜8.9をランダムに出題します。表示モードを「項番」または「内容」から選び、
+        Return（Enter）キーで答えを確認できます。
+      </p>
+
+      <div class="toolbar">
+        <div class="mode-switch" aria-label="出題モード">
+          <button id="modeNumberBtn" class="active" type="button" onclick="setMode('number')">項番</button>
+          <button id="modeContentBtn" type="button" onclick="setMode('content')">内容</button>
+        </div>
+        <div class="meta" id="progressDisplay"></div>
+      </div>
+    </section>
+
+    <section class="training-card">
+      <div class="card-head">
+        <h2 id="modeTitle">項番から内容を思い出す</h2>
+        <div class="prompt" id="promptText">この項番のPCCマーカー内容は？　Returnキーで答えを表示</div>
+      </div>
+
+      <div class="actions top-actions">
+        <button class="secondary" type="button" onclick="toggleAnswer()">答えを表示／隠す</button>
+        <button class="primary" type="button" onclick="nextMarker()">次</button>
+        <button class="ghost" type="button" onclick="resetTraining()">履歴をリセット</button>
+      </div>
+
+      <div class="question-area">
+        <div id="question"></div>
+      </div>
+
+      <div id="answerBox" class="answer-box">
+        <div id="answerNumber" class="answer-number"></div>
+        <div id="answerContent" class="answer-content"></div>
+        <div id="answerCompetency" class="competency-name"></div>
+      </div>
+    </section>
+
+    <section class="history-card">
+      <h3>出題履歴</h3>
+      <div id="history">まだ履歴はありません。</div>
+    </section>
+
+    <div class="footer-note">PCC Marker Training</div>
+  </main>
+
+  <script>
+    const competencies = [
+      { title: "コンピテンシー3：合意の確⽴と維持", items: ["3.1:コーチはクライアントのパートナーとして共に、クライアントがこのセッションで何を達成したいかについて確認したり、再確認したりしている。",
+      "3.2:コーチはクライアントのパートナーとして共に、クライアントがこのセッションで達成したい成功の尺度を定義したり、再確認したりしている。",
+      "3.3:コーチは、このセッションで達成したいことについて、クライアントにとって何が重要で意味があるのかについて問いかけたり探索したりしている。",
+      "3.4:コーチはクライアントのパートナーとして、クライアントがそのセッションの中で達成したいことに向けて、何に取り組まねばならないと考えているかを特定できるようにしている。"] },
+      { title: "コンピテンシー4：信頼と安全を育む", items: ["4.1:コーチは、コーチングプロセスの中で、クライアントの独自の才能、洞察力、取り組みを認め、尊重している。",
+      "4.2:コーチはクライアントへのサポート、共感、関心を示している。",
+      "4.3:コーチは、クライアントが感情、物の捉え方、関心、信念、懸念を表現することを承認し、支援している。",
+      "4.4:コーチは、クライアントのパートナーとして、コーチの働きかけに何らかの形で反応をするようクライアントをいざない、クライアントの反応を受け取っている。"] },
+      { title: "コンピテンシー5：今ここに在り続ける", items: ["5.1:コーチはクライアントのその人全体（何者か）に対応している。",
+      "5.2:コーチは、そのセッションの中でクライアントが達成したいこと（何を）に一貫して対応している。",
+      "5.3:コーチは、クライアントのパートナーとして、セッションの中で起こることについて、クライアントが選択できるよう支援している。",
+      "5.4:コーチはクライアントのことをより知りたいという好奇心を示している。",
+      "5.5:コーチはクライアントの沈黙、間、内省を受け入れている。"] },
+      { title: "コンピテンシー6：積極的傾聴", items: ["6.1:コーチの質問や観察は、コーチが、クライアントがどんな人で、どんな状況に置かれているかを理解した上で、カスタマイズされている。",
+      "6.2:コーチはクライアントが使う言葉について問いかけたり探索したりしている。",
+      "6.3:コーチはクライアントの感情について問いかけたり探索したりしている。",
+      "6.4:コーチは、クライアントのエネルギーの変化、非言語的な合図、またはその他の行動を探索している。",
+      "6.5:コーチは、クライアントが自分自身や自分の世界を現在どう捉えているかについて、問いかけたり探索したりしている。",
+      "6.6:コーチは、明確な目的がない限りクライアントの話を遮らず、最後まで話させている。",
+      "6.7:コーチはクライアントの明解さと理解を深めるために、クライアントが伝えたことを端的に反映したり、要約したりする。"] },
+      { title: "コンピテンシー7：気づきを引き起こす", items: ["7.1:コーチは、クライアントの現在の考え方、感情、価値観、ニーズ、欲求、信念、行動について質問をしている。",
+      "7.2:コーチは、クライアントが自分自身（何者か）について現在持っている思考や感情を超えて、それらをより新しいあるいはより広い捉え方で探索することに役立つ質問をしている。",
+      "7.3:コーチは、クライアントが自身の状況（何を）について現在持っている思考や感情を超えて、それらをより新しいあるいはより広い捉え方で探索することに役立つ質問をしている。",
+      "7.4:コーチは、クライアントが望む結果に向けて、現在の思考、感情、行動を超えて探索していくことに役立つ質問をしている。",
+      "7.5:コーチは、クライアントに観察、直観、所感、見解または感情を（それに執着することなく）共有し、言葉または声のトーンによって、クライアントが探索を促している。",
+      "7.6:コーチは、クライアントが考えたり感じたり振り返ったりしやすいペースで、一問ずつ、明快に、単刀直入に、主にオープンクエスチョンで質問している。",
+      "7.7:コーチは、概して明確で簡潔な言葉を使っている。",
+      "7.8:コーチは、対話の大部分をクライアントが話せるようにしている。"] },
+    ];
+
+    const comp8 = { title: "コンピテンシー8：クライアントの成⻑を促進する", items: [ "8.1:コーチは、クライアントがそのセッションの中で達成したかったことに向けて、前に進む探求を促したり許容したりしている。",
+      "8.2:コーチは、クライアントが自分は何者なのかについての学びを、セッションで話す、または探索することを促している。",
+      "8.3:コーチは、そのセッションでクライアントの置かれている状況（何を）について、自身の学びを述べる、または探索をすることを促している。",
+      "8.4:コーチは、クライアントがこのコーチングセッションからの新しい学びをどう活用するか考えるよう促している。",
+      "8.5:コーチはクライアントのパートナーとして、セッション後の思考、振り返り、行動をデザインしている。",
+      "8.6:コーチはクライアントのパートナーとして共に、使える情報、支援、障壁の可能性なども含めて、どのように前進するのかを考えている。",
+      "8.7:コーチはクライアントのパートナーとして共に、双方にとって最適なコミットメントの形を作り出している。",
+      "8.8:コーチはクライアントの進歩と学びを祝福している。",
+      "8.9:コーチはクライアントのパートナーとしてどのようにこのセッションを終わらせたいかについて協働している。"] };
+
+    let mode = "number";
+    let pool = [];
+    let usedKeys = new Set();
+    let current = null;
+    let answerVisible = false;
+    let history = [];
+
+    function parseItem(compTitle, item) {
+      const separator = item.indexOf(":");
+      return {
+        competency: compTitle,
+        number: item.slice(0, separator),
+        content: item.slice(separator + 1)
+      };
+    }
+
+    function buildPool() {
+      const list = competencies.slice();
+      list.push(comp8);
+
+      pool = [];
+      list.forEach(comp => {
+        comp.items.forEach(item => pool.push(parseItem(comp.title, item)));
+      });
+    }
+
+    function markerKey(marker) {
+      return marker.number;
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.getElementById("modeNumberBtn").classList.toggle("active", mode === "number");
+      document.getElementById("modeContentBtn").classList.toggle("active", mode === "content");
+
+      if (mode === "number") {
+        document.getElementById("modeTitle").innerText = "項番から内容を思い出す";
+        document.getElementById("promptText").innerText = "この項番のPCCマーカー内容は？　Returnキーで答えを表示";
+      } else {
+        document.getElementById("modeTitle").innerText = "内容から項番を思い出す";
+        document.getElementById("promptText").innerText = "この内容に該当するPCCマーカーの項番は？　Returnキーで答えを表示";
+      }
+
+      if (current) renderQuestion();
+    }
+
+    function nextMarker() {
+      buildPool();
+
+      const available = pool.filter(marker => !usedKeys.has(markerKey(marker)));
+
+      if (available.length === 0) {
+        usedKeys.clear();
+      }
+
+      const freshAvailable = pool.filter(marker => !usedKeys.has(markerKey(marker)));
+      current = freshAvailable[Math.floor(Math.random() * freshAvailable.length)];
+      usedKeys.add(markerKey(current));
+
+      answerVisible = false;
+      renderQuestion();
+      renderAnswer();
+      addHistory(current);
+      updateProgress();
+    }
+
+    function renderQuestion() {
+      const q = document.getElementById("question");
+      if (!current) {
+        q.innerHTML = "";
+        return;
+      }
+
+      if (mode === "number") {
+        q.className = "question-number";
+        q.textContent = current.number;
+      } else {
+        q.className = "question-content";
+        q.textContent = current.content;
+      }
+    }
+
+    function renderAnswer() {
+      const box = document.getElementById("answerBox");
+      if (!current || !answerVisible) {
+        box.classList.remove("show");
+        return;
+      }
+
+      document.getElementById("answerNumber").textContent = current.number;
+      document.getElementById("answerContent").textContent = current.content;
+      document.getElementById("answerCompetency").textContent = current.competency;
+      box.classList.add("show");
+    }
+
+    function toggleAnswer() {
+      if (!current) return;
+      answerVisible = !answerVisible;
+      renderAnswer();
+    }
+
+    function addHistory(marker) {
+      history.push(`${marker.number}：${marker.content}`);
+      document.getElementById("history").innerHTML =
+        `<ol>${history.map(h => `<li>${h}</li>`).join("")}</ol>`;
+    }
+
+    function updateProgress() {
+      document.getElementById("progressDisplay").innerText =
+        `出題済み：${usedKeys.size} / ${pool.length}`;
+    }
+
+    function resetTraining() {
+      if (!confirm("トレーニング履歴をリセットしますか？")) return;
+      usedKeys.clear();
+      history = [];
+      current = null;
+      answerVisible = false;
+      document.getElementById("history").innerHTML = "まだ履歴はありません。";
+      document.getElementById("answerBox").classList.remove("show");
+      nextMarker();
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        toggleAnswer();
+      }
+    });
+    nextMarker();
+  </script>
+</body>
+</html>
